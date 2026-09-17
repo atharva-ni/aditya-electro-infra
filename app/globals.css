@@ -1,0 +1,445 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Aditya Electro Infra
+
+   Register: a serious engineering contractor's corporate site. Quiet
+   typography, a strong grid, photography doing the heavy lifting.
+
+   Holding rules:
+     - no cards. Content sits on the page, divided by hairline rules.
+     - no icon-in-a-coloured-square, no pill eyebrows.
+     - blue marks the current item, the primary action, and key figures.
+       Nowhere else.
+     - mono is for real technical values only — capacities, ratings,
+       counts — never for decoration.
+     - sentence case. Caps are for short labels, not headings.
+     - one type scale. Every size on the page is a step in `.t-*` below;
+       no ad-hoc `text-[15.5px]` anywhere.
+
+   Everything a page can reach lives in `@layer base` or `@layer components`,
+   never unlayered — unlayered rules outrank Tailwind's `@layer utilities`
+   entirely, so an unlayered `h2 { color: ink }` would silently beat
+   `text-white` on a dark band.
+
+   Light theme only, by decision.
+   ========================================================================== */
+
+@theme {
+  /* Accent, unchanged from the previous build */
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-400: #60a5fa;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
+
+  /* Ink and paper. The neutrals carry a slight cool bias toward the accent,
+     so they read as chosen rather than inherited. */
+  --color-ink: #0d1520;
+  --color-ink-2: #3d4756;
+  --color-ink-3: #65707d;  /* 4.74:1 on the tinted band, 5.04:1 on paper */
+  --color-paper: #ffffff;
+  --color-paper-2: #f7f8fa;
+  --color-rule: #dfe3e9;
+  --color-rule-2: #c2c8d1;
+
+  /* The one red on the site, and it is a state, never decoration.
+     7.0:1 on paper, so error text clears AA at small sizes. */
+  --color-danger: #b42318;
+  --color-danger-50: #fef4f2;
+  --color-danger-200: #f4c9c3;
+
+  /* Reversed out on the ink band. The same two-step ink/ink-2 relationship,
+     measured the other way up: 8.6:1 for the secondary, 17.6:1 for the
+     primary. Hard-coded hexes on dark sections are a bug, not a choice. */
+  --color-ink-inv: #ffffff;
+  --color-ink-inv-2: #aab3bf;
+  --color-rule-inv: rgba(255, 255, 255, 0.14);
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-condensed: var(--font-plex-condensed), var(--font-plex-sans), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Vertical rhythm. One band height, one gap under a section head. */
+  --space-band: 4rem;      /* 64px  — section padding, mobile */
+  --space-band-lg: 6rem;   /* 96px  — section padding, lg and up */
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Sticky header must not cover an anchor target or a focused element. */
+    scroll-padding-top: 6rem;  /* header is 72px + clearance */
+  }
+
+  /* Deliberately NOT `scroll-behavior: smooth`.
+
+     Next scrolls to the top of the page on every client-side transition, and
+     CSS smooth scrolling turns that into an animation: clicking a footer link
+     from the foot of a long page glided up through the whole document
+     (4786 -> 2917 -> 691 -> 155 -> 0), so the reader landed in the middle of
+     the new page for a second - and any scroll input during the glide
+     cancelled it and stranded them there.
+
+     Route changes must be instant. The back-to-top button still animates
+     because it passes `behavior: "smooth"` to scrollTo itself, which overrides
+     the absent CSS. */
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink-2);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headings inherit the display face and ink; the `.t-*` step supplies the
+     size, leading and tracking. An unstepped heading still looks deliberate. */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    text-wrap: balance;
+    letter-spacing: -0.021em;
+    font-weight: 600;
+    line-height: 1.12;
+  }
+  p { text-wrap: pretty; }
+
+  ::selection { background: var(--color-primary-600); color: #fff; }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------------------
+     The type scale
+
+     Ten steps, and nothing between them. Headings are fluid between a 360px
+     and a 1280px viewport, so there are no breakpoint jumps to keep in sync
+     across pages — the size is a property of the step, not of the section
+     that happens to use it.
+
+       t-display   40 → 62   the page's one h1
+       t-h2        30 → 40   section headings
+       t-h3        24 → 32   a statement inside a section
+       t-h4        19 → 22   entries in a list of capabilities
+       t-h5        17        row headings: process steps, project titles
+       t-lede      17        the standfirst under an h1
+       t-body      16        running copy
+       t-body-sm   14.5      dense rows: tables, footers, captions with weight
+       caption     12.5      beneath a figure, or against a value
+       label       12 caps   names a block; replaces a coloured pill eyebrow
+     ---------------------------------------------------------------------- */
+
+  .t-display {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 31.39px + 2.391vw, 62px);
+    line-height: 1.06;
+    letter-spacing: -0.026em;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .t-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 26.09px + 1.087vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.023em;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .t-h3 {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 20.87px + 0.87vw, 32px);
+    line-height: 1.16;
+    letter-spacing: -0.021em;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .t-h4 {
+    font-family: var(--font-display);
+    font-size: clamp(19px, 17.83px + 0.326vw, 22px);
+    line-height: 1.25;
+    letter-spacing: -0.018em;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .t-h5 {
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 1.35;
+    letter-spacing: -0.012em;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .t-lede {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+  }
+
+  .t-body {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--color-ink-2);
+  }
+
+  .t-body-sm {
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--color-ink-2);
+  }
+
+  /* An index or a step number. Sized here, coloured by the caller — blue for
+     the current item, ink-3 for the rest. */
+  .t-index {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    font-weight: 500;
+  }
+
+  /* --------------------------------------------------------------------------
+     Drawing-sheet devices
+     -------------------------------------------------------------------------- */
+
+  /* Every technical value — capacities, references, dates, counts. */
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* Section label. Quiet, set in the body face — not mono, not blue.
+     This is what replaces a coloured pill eyebrow. */
+  .label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--color-ink-3);
+  }
+
+  /* Caption beneath a photograph or against a figure. */
+  .caption {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--color-ink-3);
+  }
+
+  /* Schedule row: label ......................... value
+     The leader is a real dotted rule, not a border on a box. */
+  .leader {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+  }
+  .leader > .fill {
+    flex: 1 1 auto;
+    border-bottom: 1px solid var(--color-rule);
+    transform: translateY(-0.28em);
+    min-width: 1.5rem;
+  }
+
+  /* A bordered panel, used sparingly — the figures block, and nothing else.
+     Not a card: there is one on the page, and it earns its edge. */
+  .panel {
+    border: 1px solid var(--color-rule);
+    background: var(--color-paper);
+  }
+
+  /* Photograph. A hairline edge, no shadow, no radius. */
+  .plate {
+    background: var(--color-paper-2);
+    overflow: hidden;
+  }
+
+  /* Placeholder for a photograph still to be supplied. Deliberately quiet —
+     it should read as an empty frame, not as a warning. */
+  .ph {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 1.25rem;
+    background-color: var(--color-paper-2);
+    border: 1px solid var(--color-rule);
+    color: var(--color-ink-3);
+  }
+
+  /* Full-bleed photographic band. The scrim guarantees overlaid type clears
+     contrast whatever photograph sits behind it. */
+  .scrim {
+    background: linear-gradient(
+      to right,
+      rgba(13, 21, 32, 0.90) 0%,
+      rgba(13, 21, 32, 0.74) 48%,
+      rgba(13, 21, 32, 0.42) 100%
+    );
+  }
+
+  /* A rule that runs to the edge of the measure, used under section labels. */
+  .rule-edge { border-bottom: 1px solid var(--color-rule); }
+
+  /* Buttons: a 2px radius reads considered; pure square reads brutalist.
+     One height, everywhere — a full-width button is the same button. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    padding: 0.875rem 1.75rem;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    line-height: 1.2;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .btn-primary { background: var(--color-primary-600); color: #fff; }
+  .btn-primary:hover { background: var(--color-primary-700); }
+  .btn-quiet {
+    border: 1px solid var(--color-rule-2);
+    color: var(--color-ink);
+    background: transparent;
+  }
+  .btn-quiet:hover { border-color: var(--color-ink); background: var(--color-paper-2); }
+
+  /* Reverse-out scope.
+
+     Every component class and every Tailwind colour utility resolves through
+     `var(--color-*)`, so redefining the tokens on a wrapper flips the whole
+     subtree at once - .label, .caption, .ulink, text-ink, border-rule and the
+     rest - instead of overriding each one by hand and missing some.
+
+     Contrast on #0d1520: ink 17.6:1, ink-2 8.6:1, ink-3 6.9:1. All clear AA. */
+  .on-ink {
+    --color-ink: #ffffff;
+    --color-ink-2: #aab3bf;
+    --color-ink-3: #97a2af;
+    --color-rule: rgba(255, 255, 255, 0.14);
+    --color-rule-2: rgba(255, 255, 255, 0.28);
+    --color-paper: #0d1520;
+    --color-paper-2: #131c28;
+
+    background: var(--color-paper);
+    color: var(--color-ink-2);
+  }
+
+  /* --------------------------------------------------------------------------
+     Form controls
+     A ruled box, not a rounded pill: the same 2px radius as the buttons, a
+     hairline edge that darkens to ink on focus, and no shadow anywhere.
+     -------------------------------------------------------------------------- */
+  .field {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--color-rule-2);
+    border-radius: 2px;
+    background: var(--color-paper);
+    padding: 0.75rem 0.875rem;
+    font-family: var(--font-sans);
+    /* 16px exactly, and not a pixel less: below 16px iOS Safari zooms the whole
+       page in when the control takes focus, and never zooms back out. */
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-ink);
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .field::placeholder { color: var(--color-ink-3); }
+  .field:hover { border-color: var(--color-ink-3); }
+  .field:focus {
+    border-color: var(--color-ink);
+    background: var(--color-paper);
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: -1px;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    background: var(--color-danger-50);
+  }
+
+  /* The field's name. Same register as .label but sentence case, because it
+     is read as an instruction rather than a section marker. */
+  .field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .field-note { font-size: 13px; line-height: 1.5; color: var(--color-ink-3); }
+  .field-error { font-size: 13px; line-height: 1.5; color: var(--color-danger); }
+
+  /* A scroller whose position is reported by something else - progress marks,
+     a peeking next card - so the native bar is one indicator too many. */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* A standalone tap target - a phone number, an address, a control.
+     44px is the iOS Human Interface guideline and clears WCAG 2.5.8's 24px
+     minimum with room. Links inside a sentence are exempt and stay inline. */
+  .tap {
+    /* inline-BLOCK, not inline-flex: a flex box will not wrap its text, so a
+       long email address in a narrow footer column pushed the document 44px
+       wider than the iPad viewport. Padding gives the height instead. */
+    display: inline-block;
+    padding-block: 0.625rem;
+    min-height: 44px;
+    /* An email address is one unbreakable token. In a narrow footer column it
+       has nowhere to wrap, so it pushed the document wider than an iPad. */
+    overflow-wrap: anywhere;
+  }
+
+  /* Footer links: ink-3 on paper is 5.0:1, clears AA. */
+  .ulink {
+    color: var(--color-ink-3);
+    transition: color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px; /* WCAG 2.2 target size */
+  }
+  .ulink:hover { color: var(--color-ink); }
+
+  /* Marquee for the client strip. */
+  .animate-marquee {
+    animation: marquee 40s linear infinite;
+    width: max-content;
+    display: flex;
+  }
+  .marquee-hold:hover .animate-marquee { animation-play-state: paused; }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
+
+  /* Reveal's resting state. Framer writes `opacity: 0` inline during SSR,
+     before any media query has been read; without this the block would never
+     be animated back in and the section would simply be missing. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
