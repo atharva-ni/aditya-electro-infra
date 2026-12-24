@@ -146,4 +146,3 @@ Before going live, change the `SITE` constant in `app/layout.jsx`, `app/sitemap.
   tooling. Set `agentRules: false` in `next.config.mjs` to stop that.
 - `legacy-static/` holds the earlier plain-HTML version. Delete it once you are happy
   with this build.
-# Adityaelectroinfra
